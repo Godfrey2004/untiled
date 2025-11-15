@@ -21,31 +21,38 @@ git push -u origin feature-branch
 # =====================================================================
 # ==========================  EXPERIMENT 2  ============================
 # =========================  DOCKER NGINX SITE  ========================
-# =====================================================================
+# ====================================================================
+
+
+
+---------ex2--------------
+
+-------docker container---
 
 mkdir docker-demo
+
 cd docker-demo
 
-# Create: index.html
-cat << 'EOF' > index.html
-<!doctype html>
-<html>
-<head><title>My Web</title></head>
-<body>
-<h1>Welcome to my nginx site</h1>
-<p>Served by Docker + nginx</p>
-</body>
-</html>
-EOF
 
-# Create: Dockerfile
-cat << 'EOF' > Dockerfile
-FROM nginx:stable-alpine
+----index.html----
+<h1>Hello from Docker!</h1>
+
+
+----Dockerfile----
+
+FROM nginx
+
 COPY index.html /usr/share/nginx/html/index.html
-EOF
+
+----Build Docker Image----
 
 docker build -t myweb:v1 .
-docker run -d -p 9090:80 myweb:v1
+
+----Run Docker Container----
+
+docker run -d -p 8080:80 myweb:v1
+
+Open browser → http://localhost:8080
 
 
 
@@ -54,46 +61,103 @@ docker run -d -p 9090:80 myweb:v1
 # ======================  FLASK APP DOCKERIZED  ========================
 # =====================================================================
 
-mkdir flask-docker-app
-cd flask-docker-app
 
-# Create: app.py
-cat << 'EOF' > app.py
+
+------------ex3-------------
+
+app.py
+
 from flask import Flask, render_template_string
 
 app = Flask(__name__)
 
+HTML_TEMPLATE = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Flask Docker App</title>
+<style>
+body {
+background: linear-gradient(to right, #00c6ff, #0072ff);
+color: white;
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+text-align: center;
+padding-top: 100px;
+}
+
+h1 {
+font-size: 3em;
+margin-bottom: 0.2em;
+}
+p {
+font-size: 1.5em;
+}
+.card {
+background: rgba(255, 255, 255, 0.1);
+padding: 2em;
+border-radius: 20px;
+box-shadow: 0 0 20px rgba(0,0,0,0.3);
+width: 50%;
+margin: auto;
+}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🚀 Welcome to Flask + Docker!</h1>
+<p>This is a vibrant web page running inside a Docker container.</p>
+<p>Change the code → Rebuild → Restart Docker to see updates!</p>
+</div>
+</body>
+</html>
+"""
 @app.route('/')
 def home():
-    return render_template_string("<h1>Welcome to the Flask Docker App!</h1>")
-
+    return render_template_string(HTML_TEMPLATE)
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
-EOF
 
-# Create: requirements.txt
-cat << 'EOF' > requirements.txt
-Flask==2.2.5
-EOF
 
-# Create: Dockerfile
-cat << 'EOF' > Dockerfile
+---------Dockerfile----------
+
 FROM python:3.9-slim
 WORKDIR /app
-COPY requirements.txt requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+
+COPY requirements.txt .
+RUN pip install -r requirements.txt
 COPY . .
 EXPOSE 5000
 CMD ["python", "app.py"]
-EOF
 
-docker build -t flask-docker-app .
-docker run -d -p 5000:5000 flask-docker-app
+
+
+--------requirements.txt-------------
+
+Flask==2.2.5
+
+----------commands----------
+
+docker build -t myapp .
+
+docker run -p 5000:5000 myapp
+
+ ( Visit: http://localhost:5050 )
+
+docker login
+
+docker tag myapp <your-dockerhub-username>/myapp:latest
+
+docker push <your-dockerhub-username>/myapp:latest
+
+docker pull <your-dockerhub-username>/myapp:latest
+
+docker run -p 5050:5000 <your-dockerhub-username>/myapp:latest
 
 
 
 # =====================================================================
-# ==========================  EXPERIMENT 4  ============================
+# ==========================  EXPERIMENT 5  ============================
 # =============================== JENKINS ===============================
 # =====================================================================
 
@@ -131,7 +195,7 @@ docker compose up -d
 
 
 # =====================================================================
-# ==========================  EXPERIMENT 5  ============================
+# ==========================  EXPERIMENT 4  ============================
 # ======================== PYTHON CI + DOCKERHUB =======================
 # =====================================================================
 
